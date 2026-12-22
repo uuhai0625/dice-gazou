@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function() {
+    var GA_ID = 'G-YY0PLM4DM0';
+    var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (isLocalDev) return;
+    try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('panel') === '1' || gaQ.get('no_ga') === '1') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="booth.pm"]:not([href*="/search"])') : null;
+      if (!a) return;
+      gtag('event', 'booth_click', { link_url: a.href, link_id: a.id || '', link_text: (a.textContent || '').trim().slice(0, 40) });
+    });
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="TRPGのダイスの画像を作る無料ツール。D4・D6・D8・D10・D12・D20・D100の好きな目を、背景が透明なPNGで保存。クリティカル・成功・失敗・ファンブルの文字と演出も入ります。登録不要、入力はどこにも送信しません。">
+<link rel="canonical" href="https://uuhai0625.github.io/dice-gazou/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="ダイス画像メーカー|TRPGのサイコロ・クリティカル・ファンブルの画像を透明PNGで作る(無料)">
+<meta property="og:description" content="TRPGのダイスの画像を作る無料ツール。D4・D6・D8・D10・D12・D20・D100の好きな目を、背景が透明なPNGで保存。クリティカル・成功・失敗・ファンブルの文字と演出も入ります。登録不要、入力はどこにも送信しません。">
+<meta property="og:url" content="https://uuhai0625.github.io/dice-gazou/">
+<meta property="og:image" content="https://uuhai0625.github.io/dice-gazou/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>ダイス画像メーカー|TRPGのサイコロ・クリティカル・ファンブルの画像を透明PNGで作る(無料)</title>
+<style>
+  :root {
+    --bg: #f2f1f6; --panel: #ffffff; --border: #dcdbe6; --field-border: #848394;
+    --text: #23222c; --muted: #5a5968; --accent: #1f6b5c; --accent-dark: #134a40;
+    --soft: #e6f3ef; --warn-bg: #fff4e0; --warn-text: #7a4b00; --locked: #aaa9ba; --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: linear-gradient(135deg, #0c1f1f, #134a40 55%, #7a5a14); color: #fff; padding: 24px 20px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  header p { margin: 0; font-size: .9rem; }
+  main { max-width: 960px; margin: 0 auto; padding: 22px 16px 50px; }
+  section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  section.card h2 { margin: 0 0 8px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desc { color: var(--muted); font-size: .84rem; margin: 0 0 12px; }
+  .fine { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .badge { display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: #fff1cc; color: #6e4d00; font-weight: bold; }
+  .hidden { display: none !important; }
+  label.field { display: block; margin-bottom: 12px; }
+  .lbl { font-size: .85rem; font-weight: bold; display: block; }
+  .hint { font-size: .78rem; color: var(--muted); font-weight: normal; display: block; margin-top: 2px; }
+  input[type=text], select { width: 100%; margin-top: 5px; padding: 8px 10px; min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff; color: var(--text); }
+  textarea { width: 100%; margin-top: 5px; padding: 8px 10px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; color: var(--text); }
+  h3 { font-size: .95rem; margin: 20px 0 8px; }
+  .res-row { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .btn[aria-disabled=true] { opacity: .5; cursor: default; }
+  input[type=color] { width: 100%; height: 44px; margin-top: 5px; border: 1px solid var(--field-border); border-radius: 8px; background: #fff; padding: 2px; }
+  input[type=file] { margin-top: 4px; font-size: .85rem; max-width: 100%; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  label.check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .88rem; cursor: pointer; }
+  label.check input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; }
+  fieldset.plain { border: none; padding: 0; margin: 0 0 12px; }
+  fieldset.plain legend { font-size: .85rem; font-weight: bold; padding: 0; margin-bottom: 5px; }
+  .seg { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .seg label { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; line-height: 1.3;
+    border: 1px solid var(--field-border); border-radius: 8px; padding: 6px 10px; font-size: .86rem; cursor: pointer; background: #fff; }
+  .seg label input { margin: 0; }
+  .seg label.on { border-color: var(--accent); background: var(--soft); font-weight: bold; }
+  .seg label.pro { border-style: dashed; }
+  .seg label .tag { display: block; font-size: .7rem; color: #6e4d00; font-weight: normal; }
+  .seg label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 9px 16px; border-radius: 8px; font-size: .88rem; cursor: pointer; border: 1px solid var(--field-border); background: #fff; color: var(--text); font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .btn.link { border: none; background: none; color: var(--muted); text-decoration: underline; padding: 9px 4px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .status { font-size: .84rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .status.err { color: var(--err); font-weight: bold; }
+  .preview-box { margin-top: 6px; border-radius: 10px; position: relative; overflow: hidden; aspect-ratio: 1 / 1; width: 100%; max-width: 260px; flex: 0 0 auto;
+    background-color: #3a3a46;
+    background-image: linear-gradient(45deg, #474755 25%, transparent 25%), linear-gradient(-45deg, #474755 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #474755 75%), linear-gradient(-45deg, transparent 75%, #474755 75%);
+    background-size: 24px 24px; background-position: 0 0, 0 12px, 12px -12px, -12px 0; }
+  #pvCard { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 10px 20px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+  #pvCard h2 { width: 100%; margin: 0; }
+  .pv-side { flex: 1; min-width: 0; }
+  .st-box { position: sticky; bottom: 0; background: var(--panel); z-index: 5; padding: 2px 0; }
+  .preview-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .sample-ribbon { position: absolute; left: 10px; top: 10px; background: #fff1cc; color: #6e4d00; font-size: .8rem; font-weight: bold; padding: 4px 10px; border-radius: 999px; z-index: 5; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+  .cut { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: #fafafc; }
+  .cut.sel { border-color: var(--accent); background: var(--soft); }
+  .cut-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85rem; font-weight: bold; }
+  .cut-head .grow { flex: 1; }
+  .cut-fields { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cut-fields label { flex: 1 1 220px; margin: 6px 0 0; }
+  .cut-img { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: .82rem; }
+  .cut .btn { min-height: 44px; padding: 6px 12px; font-size: .82rem; }
+  ol.steps, ul.plain { padding-left: 1.3em; font-size: .88rem; margin: 6px 0 0; }
+  ol.steps li, ul.plain li { margin-bottom: 6px; }
+  .notice { font-size: .84rem; background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 8px 12px; margin: 8px 0 0; }
+  .locked-panel { border: 1px dashed var(--locked); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); background: #fafafc; }
+  .locked-panel .lead { color: var(--text); font-weight: bold; margin: 0 0 6px; }
+  .locked-panel .feat-list { text-align: left; max-width: 600px; margin: 10px auto; font-size: .86rem; padding-left: 1.2em; color: var(--text); }
+  .buy-btn { display: inline-block; margin-top: 8px; background: var(--accent-dark); color: #fff; font-weight: bold; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-size: .9rem; }
+  footer { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; font-size: .8rem; color: var(--muted); }
+  footer a { color: var(--muted); }
+  @media (max-width: 600px) { .row2 { flex-direction: column; gap: 0; } section.card { padding: 16px 14px; } #pvCard { padding: 6px 14px; gap: 4px 12px; } #pvCard h2 { display: none; } .preview-box { max-width: 150px; } .sample-ribbon { display: none; } }
+</style>
+<!--ANSHIN_CSS_START--><style>:root{--anshin-w:928px;--anshin-pad:16px}.anshin-strip,.anshin{box-sizing:border-box;width:min(var(--anshin-w),calc(100% - 2 * var(--anshin-pad)));margin-left:auto;margin-right:auto}.anshin-strip{list-style:none;margin-top:10px;margin-bottom:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8rem;line-height:1.5}.anshin-strip li{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:999px;background:rgba(20,120,90,.07)}.anshin-strip li.anshin-more{border:0;background:none;padding:3px 2px}.anshin-strip a,.anshin a{color:inherit}.anshin{margin-top:18px;margin-bottom:18px;padding:14px 18px;border:1px solid rgba(20,120,90,.45);border-radius:10px;background:rgba(20,120,90,.05);font-size:.86rem;line-height:1.7}.anshin h2{font-size:1rem;margin:0 0 6px}.anshin p{margin:0 0 6px}.anshin ul{margin:0;padding-left:1.2em}.anshin li{margin:3px 0}.anshin details{margin-top:6px}.anshin summary{cursor:pointer;font-weight:bold}.anshin .anshin-meta{margin:8px 0 0;font-size:.8rem;opacity:.85}@media print{.anshin,.anshin-strip{display:none!important}}</style><!--ANSHIN_CSS_END-->
+<!--UPSELL_CSS_START--><style>.upsell-top{box-sizing:border-box;width:min(var(--anshin-w,880px),calc(100% - 2 * var(--anshin-pad,16px)));margin:12px auto 0;font-size:.85rem;line-height:1.6}.upsell-top a{color:inherit}.upsell-assure{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.8rem;line-height:1.5}.upsell-assure li{padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:12px;background:rgba(20,120,90,.06)}.upsell-terms{margin:8px 0 0;font-size:.78rem;line-height:1.6;opacity:.85}.upsell-toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:14px 56px 14px 16px;border-radius:12px;background:#fff;color:#222;border:1px solid #c9c2d6;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:.88rem;line-height:1.6}.upsell-toast p{margin:0 0 6px;font-weight:bold}.upsell-toast ul{margin:0 0 10px;padding-left:1.2em}.upsell-toast li{margin:2px 0}.upsell-toast .upsell-note{display:block;margin-top:6px;font-size:.75rem;color:#555}.upsell-toast .upsell-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#c9283e;color:#fff;font-weight:bold;text-decoration:none}.upsell-toast.upsell-calm .upsell-go{background:#3f4a63}.upsell-toast .upsell-go:focus-visible,.upsell-toast .upsell-x:focus-visible{outline:3px solid #2560c4;outline-offset:2px}.upsell-toast .upsell-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#555;font-size:1.3rem;line-height:1;cursor:pointer}.upsell-inline{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}@media print{.upsell-top,.upsell-assure,.upsell-terms,.upsell-toast,.upsell-inline{display:none!important}}</style><!--UPSELL_CSS_END-->
+<!--JSONLD_START--><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ダイス画像メーカー(TRPGのサイコロの画像を無料で)","url":"https://uuhai0625.github.io/dice-gazou/","description":"TRPGのダイスの画像を作る無料ツール。D4・D6・D8・D10・D12・D20・D100の好きな目を、背景が透明なPNGで保存。クリティカル・成功・失敗・ファンブルの文字と演出も入ります。登録不要、入力はどこにも送信しません。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"uuhai0625","url":"https://uuhai0625.github.io/"}}</script><!--JSONLD_END-->
+</head>
+<body>
+
+<header>
+  <h1>ダイス画像メーカー(TRPGのサイコロの画像を無料で)</h1>
+  <p>D4・D6・D8・D10・D12・D20・D100の好きな目を、背景が透明なPNGで保存。登録不要・ブラウザだけで使えます</p>
+</header>
+<!--ANSHIN_STRIP_START-->
+<ul class="anshin-strip" aria-label="データの扱い">
+  <li><span aria-hidden="true">✓</span> 入力内容はこの端末の中だけで処理</li>
+  <li><span aria-hidden="true">✓</span> 登録・ログイン不要</li>
+  <li><span aria-hidden="true">✓</span> 仕組みを公開中</li>
+  <li class="anshin-more"><a href="#anshin">データの扱いをくわしく</a></li>
+</ul>
+<!--ANSHIN_STRIP_END-->
+<!--UPSELL_TOP_START--><p class="upsell-top no-print" id="upsellTop">このページは無料のまま使えます。機能を増やしたい方は <a href="#pro-section">買い切り版(¥300・1回払い)<span aria-hidden="true"> ↓</span></a></p><!--UPSELL_TOP_END-->
+
+<main>
+  <div id="work">
+  <section class="card" id="pvCard">
+    <h2>① 見本</h2>
+    <div class="preview-box" id="previewBox"><span class="sample-ribbon hidden" id="sampleRibbon">買い切り版の見本</span><canvas id="pv" aria-label="ダイスの見本" role="img"></canvas></div>
+    <div class="pv-side"><button class="btn primary" type="button" id="playBtn">転がす動きを見る</button><p class="status" id="pvSt" role="status"></p></div>
+  </section>
+
+  <section class="card">
+    <h2>② ダイスと目</h2>
+    <p class="lbl" id="presetLbl" style="margin:0 0 4px;">例を入れる(目・文字・演出が入れ替わります)</p>
+    <div class="preset-row" id="presetRow" role="group" aria-labelledby="presetLbl"></div>
+    <div class="row2">
+      <label class="field"><span class="lbl">ダイスの種類</span><select id="in-type" data-save></select></label>
+      <label class="field"><span class="lbl" id="v1Lbl">出ている目(記号も書けます)</span><select id="in-v1"></select></label>
+      <label class="field hidden" id="v2Wrap"><span class="lbl">2個目の目</span><select id="in-v2"></select></label>
+    </div>
+    <div class="row2">
+      <label class="field hidden" id="symWrap"><span class="lbl">面に書く文字・記号</span><input type="text" id="in-sym" data-save maxlength="4" value="★" placeholder="例) ★"><span class="hint">4字まで。空にすると何も書かない面になります。2D6・D100でも、ダイスは1個で描きます。</span></label>
+      <label class="field hidden" id="pipWrap"><span class="lbl">D6の目の形</span><select id="in-pip" data-save><option value="num">数字</option><option value="pip">点(サイコロの目)</option></select></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span class="lbl">下に入れる文字(なくてもよい)</span><input type="text" id="in-label" data-save maxlength="12" value="クリティカル!" placeholder="例) クリティカル!"><span class="hint">12字まで。</span></label>
+      <label class="field"><span class="lbl">後ろの演出</span><select id="in-fx" data-save></select></label>
+    </div>
+    
+    <p class="status" id="setSt" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>③ デザイン</h2>
+    <fieldset class="plain"><legend id="themeLegend">ダイスのデザイン(点線の物は買い切り版。押すと見本が出ます)</legend><div class="seg" id="themeSeg"></div></fieldset>
+    
+  </section>
+
+  <section class="card" id="save-card">
+    <h2>④ 保存</h2>
+    <p id="info" style="font-size:.84rem;margin:0 0 4px;"></p>
+    <div class="btn-row" style="margin-top:4px;">
+      <button class="btn primary" type="button" id="savePng">この画像を保存(PNG)</button>
+      
+    </div>
+    
+    <div class="st-box"><p class="status" id="prog" aria-hidden="true" style="margin:0;"></p>
+    <p class="status" id="st" role="status"></p></div>
+    <p class="no-print" id="next-steps" style="margin:.6rem 0 0;font-size:.86rem;">画面を横切る演出も作るなら → <a href="https://uuhai0625.github.io/trpg-cutin/" data-next="trpg-cutin" target="_blank" rel="noopener" style="display:inline-block;padding:.7rem 0">TRPGカットインメーカー(動く帯・無料)</a></p>
+    <p class="fine">保存した画像は絵なので、見るたびに目が変わることはありません。画像の使い方の決まりは、下の「よくある疑問」にあります。</p>
+  </section>
+
+  </div>
+
+  <section class="card" id="pro-section">
+    <h2>転がる動き・全部の目をまとめて・デザイン10種 <span class="badge">買い切り版 ¥300(税込)</span></h2>
+    <div class="locked-panel">
+      <p class="lead">選んだダイスの全部の目を、動く画像でもまとめて保存したい人に。</p>
+      <p>このページの機能は無料でそのまま使えます(ダイス8種類・全部の目・デザイン3種・400×400の止まった画像・右下に小さくツール名が入ります)。買い切り版(ダウンロード購入)では、次の機能が増えます:</p>
+      <ul class="feat-list">
+        <li><strong>転がる画像(APNG)</strong>: 転がって、目を出して止まる動く画像。くり返しも選べます</li>
+        <li><strong>全部の目をZIPで一度に保存</strong>: 選んだダイスの目を1枚ずつ、D20なら20枚をボタン1つで。転がる画像でもできます(D100は止まった画像だけ。文字と演出は入りません)</li>
+        <li><strong>判定の結果セット</strong>: クリティカル・成功・失敗・ファンブルなどの5〜6枚を、文字と演出つきでまとめて保存。転がる画像でもできます</li>
+        <li><strong>ツール名なし</strong>・大きさは1000×1000まで</li>
+        <li><strong>デザインが10種に</strong>: ネオン・宝石・星空・血・木・ゆめかわ・好きな色を追加</li>
+        <li><strong>全部の面を言葉に変える</strong>: 面ごとに「笑う・泣く・怒る」のような別々の言葉を入れられます(D100・2D6を除く)</li>
+        <li><strong>パソコン(Windows・Mac)向けのHTMLファイルです</strong>。ダブルクリックで開くだけ、ネットにつながっていなくても使えます</li>
+      </ul>
+      <p class="fine">※転がる画像は、ブラウザで動くことを確かめています。ココフォリアなどのセッションツールの中で動くかは未確認です。1回だけ転がる画像は、同じ画像を2回目に出した時に、止まった絵のまま出ることがあります。</p>
+      <p class="fine">※スマホ・iPadでの動作は確かめていません。スマホの方は、このページの無料版をお使いください。</p>
+<!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥300(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/9481003" id="buyLink" target="_blank" rel="noopener">買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END-->
+    </div>
+  </section>
+
+  <section class="card" id="guide">
+    <h2>ココフォリアでの使いみち</h2>
+    <ul class="plain">
+      <li><strong>盤面に置く</strong>: 「スクリーンパネル一覧」の「+」で画像を選びます(サブルームマスター以上の人)。プレイヤーは、盤面の右クリックか、画像のドラッグ&ドロップで置けます。</li>
+      <li><strong>振るためのボタンにする</strong>: 置いた画像の「編集」→「高度な設定」→「クリックアクション」で「チャットに送信」を選び、送るテキストに 1d100 などを入れます。画像を押すと、その文字がチャットに送られます。</li>
+      <li><strong>判定の結果で絵を変える</strong>: キャラクターの「立ち絵・差分」に結果の画像を足し、ラベルにチャットの最後に出る文字を入れます。公式の例(クトゥルフ神話TRPG)では「決定的成功/スペシャル」「成功」「失敗」「致命的失敗」です。画像に入れる文字は、ラベルと違っていてもかまいません(例: 「致命的失敗」のラベルに「ファンブル…」の画像)。</li>
+      <li><strong>ダイスシンボル</strong>: 元からあるダイスの絵を自分の画像に入れ替える方法は、公式の説明では見つかりませんでした。</li>
+    </ul>
+    <p class="fine">2026年12月23日に公式の説明ページで確かめた内容です(仕様は変わることがあります)。このツールの画像を、ココフォリアの中で試したことはまだありません。</p>
+    <h2 style="margin-top:16px;">よくある疑問</h2>
+    <ul class="plain">
+      <li><strong>D100はどう出る?</strong> 10の位(00〜90)と1の位(0〜9)の、2個の10面ダイスで出します。100は「00」と「0」です。</li>
+      <li><strong>どの面が出目?</strong> D6と2D6は上の面、ほかは手前の真ん中の面です。</li>
+      <li><strong>D4の目は?</strong> 本物のD4は角や底の数字を読みますが、画像では見やすいように、正面の面の真ん中に出しています。</li>
+      <li><strong>APNGって?</strong>(買い切り版) 動くPNG画像です。背景を透明にできます。動きに対応していないアプリでは、目が出た後の止まった絵が出ます。</li>
+      <li><strong>作った画像は配ってもいい?</strong> ○ 自分の卓、配信、動画、シナリオや部屋データの一部に入れる(配布・販売も可、クレジットは不要)。× ダイスの画像だけを集めた素材集として配布・販売する、このツール自体を配る。無料版で作った画像のツール名は、消さずにお使いください。</li>
+      <li><strong>入れた内容は?</strong> 入れた文字は、このブラウザの中だけで処理し、どこにも送信しません。次に開いたときのために、このブラウザに文字と設定を残します。共用のパソコンでは、使い終わったら「入力を全部消す」を押してください。</li>
+    </ul>
+    <div class="btn-row"><button class="btn link" type="button" id="resetAll">入力を全部消す</button></div>
+    <p class="status" id="resetSt" role="status"></p>
+    <p class="fine">「ココフォリア」は権利者の商標または登録商標です。このツールは個人が作った非公式のもので、ココフォリアの運営とは関係ありません。デザインはすべてこのツールのために作ったものです。</p>
+  </section>
+</main>
+
+<!--ANSHIN_START-->
+<section class="anshin" id="anshin" aria-labelledby="anshin-title">
+  <h2 id="anshin-title">データの扱いについて</h2>
+  <p>このページには、入力した内容を受け取る仕組みがありません。入力した文字や数字は、あなたのスマホやパソコンの中だけで処理されます。</p>
+  <ul>
+    <li>会員登録・ログイン・メールアドレスの入力はありません。</li>
+    <li>自分で確かめたい方へ: ページを開いたあと機内モードにしても、そのまま使えます。</li>
+  </ul>
+  <details>
+    <summary>もっとくわしく(保存・アクセス解析・公開について)</summary>
+    <ul>
+      <li>保存されるデータは、この端末のこのブラウザの中にだけ残ります(localStorage・sessionStorage)。共用のパソコンでは使い終わったら消してください。</li>
+      <li>アクセス解析(Google Analytics)のため、見たページのURL・参照元・端末やブラウザの種類・おおよその地域(IPアドレスから推定)・Cookieの識別子・BOOTHへのリンクのクリック・どのボタンを押したか(回数や選んだ設定を含む)がGoogleに送られます。目的は利用状況の把握です。入力した文字や画像は送りません。(<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用</a>/<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">計測を止めるアドオン</a>。止めてもツールはそのまま使えます)</li>
+      <li>読み込める画像の大きさや形式は、使うセッションツールの仕様でご確認ください。</li>
+      <li>処理の中身はすべて公開しています(詳しい方向け: <a href="https://github.com/uuhai0625/dice-gazou" target="_blank" rel="noopener">GitHub</a>)。</li>
+    </ul>
+  </details>
+  <p class="anshin-meta">作っている人: ウーハイ(個人開発)/不具合・ご質問は<a href="https://x.com/uuhai0625" target="_blank" rel="noopener">X(@uuhai0625)</a>へ/<a href="https://uuhai0625.github.io/" target="_blank" rel="noopener">ほかのツール</a>/この説明の更新日: 2026-12-23</p>
+</section>
+<!--ANSHIN_END-->
+
+<footer>
+  <p id="privacyNote">入力した文字は、このブラウザの中だけで処理し、どこにも送信しません。</p>
+  <p><a href="https://uuhai0625.booth.pm/" target="_blank" rel="noopener">他のツールも見る(BOOTHショップ)</a></p>
+  <p>不具合・ご要望は X <a href="https://x.com/uuhai0625" target="_blank" rel="noopener">@uuhai0625</a> まで。</p>
+  <p class="related-tools no-print">関連する無料ツール: <a href="https://uuhai0625.github.io/trpg-cutin/" target="_blank" rel="noopener">TRPGカットインメーカー</a> ・ <a href="https://uuhai0625.github.io/heya-waku/" target="_blank" rel="noopener">部屋枠メーカー</a> ・ <a href="https://uuhai0625.github.io/tsuuka-houkoku/" target="_blank" rel="noopener">TRPG通過報告メーカー</a> ・ <a href="https://uuhai0625.github.io/kyarashi-gazou/" target="_blank" rel="noopener">キャラシ画像メーカー</a> ・ <a href="https://uuhai0625.github.io/#free-tools">ツール一覧</a></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var EDITION = "free"; // "full" で買い切り完全版
+
+  function track(name, params) {
+    if (!window.dataLayer) return;
+    (function () { window.dataLayer.push(arguments); })("event", name, params || {});
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  function setSt(id, msg, err) { var e = $(id); e.textContent = msg; e.classList.toggle("err", !!err); }
+  // 字数で切る(つないで作る絵文字は1字として数える)
+  function cut(s, n) {
+    var t = String(s == null ? "" : s).replace(/(?!\u200d)[\p{Cc}\p{Cf}]/gu, "");
+    var a = window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter("ja").segment(t), function (x) { return x.segment; }) : Array.from(t);
+    return a.slice(0, n).join("");
+  }
+  var LAST_KEY = "dicegazou_last_v1";
+  var FONT = '"Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif';
+
+  // hi/lo=明るい面/暗い面 edge=ふち num=数字
+  var THEMES = [
+    { key: "white", label: "白", hi: "#ffffff", lo: "#aeb2c2", edge: "#7d8296", num: "#1d1f2b", one: "#d3202f" },
+    { key: "black", label: "黒と金", hi: "#454558", lo: "#0b0b12", edge: "#d9b45a", num: "#f3d484" },
+    { key: "red", label: "赤", hi: "#e23c49", lo: "#6d0c1a", edge: "#ffc2c2", num: "#ffffff" },
+    { key: "neon", label: "ネオン", hi: "#2a1458", lo: "#080318", edge: "#36e6ff", num: "#ff8be6", glow: 1 },
+    { key: "jewel", label: "宝石", hi: "#58d8c8", lo: "#075a66", edge: "#e8fffb", num: "#ffffff", alpha: 0.86, ol: "#064650" },
+    { key: "night", label: "星空", hi: "#3b50ab", lo: "#090e30", edge: "#b9c6ff", num: "#ffe9a8", tex: "star", tc: "#ffffff" },
+    { key: "blood", label: "血", hi: "#efe6d6", lo: "#85796a", edge: "#4a0b0b", num: "#6d000e", tex: "blood", tc: "#a3101c" },
+    { key: "wood", label: "木", hi: "#b9793f", lo: "#5a3315", edge: "#38200c", num: "#fff6e4", tex: "wood", tc: "#4a2810", ol: "#4a2810" },
+    { key: "pastel", label: "ゆめかわ", hi: "#ffd9ec", lo: "#b7a4f0", edge: "#ffffff", num: "#5b3b8f", tex: "star", tc: "#ffffff" },
+    { key: "custom", label: "好きな色", hi: "#6fa3e4", lo: "#1c3c66", edge: "#d6e6ff", num: "#ffffff" }
+  ];
+  var FREE_THEMES = ["white", "black", "red"];
+  // c=文字の色 o=文字のふち
+  var FX = {
+    none: { label: "なし", c: "#ffffff", o: "#23222c" },
+    light: { label: "金の光(大成功)", c: "#fff3b0", o: "#8a4b00", a: "#ffd23f" },
+    blue: { label: "青い光(成功)", c: "#ffffff", o: "#114a9c", a: "#4aa8ff" },
+    green: { label: "緑の光(スペシャル)", c: "#ffffff", o: "#0a6146", a: "#3fe0a0" },
+    red: { label: "赤い光(失敗)", c: "#ffffff", o: "#8f1420", a: "#ff5a5a" },
+    dark: { label: "黒いとげ(大失敗)", c: "#ff8d9b", o: "#21061f", a: "#5a1468" }
+  };
+  var TYPES = [["d4", "D4(4面)", 4], ["d6", "D6(6面)", 6], ["2d6", "2D6(6面を2個)", 6], ["d8", "D8(8面)", 8], ["d10", "D10(10面)", 10], ["d12", "D12(12面)", 12], ["d20", "D20(20面)", 20], ["d100", "D100(10面を2個)", 100]];
+  var PRESETS = [
+    ["クリティカル", { v: "sym", s: "★", l: "クリティカル!", f: "light" }], ["成功", { v: "sym", s: "○", l: "成功", f: "blue" }],
+    ["失敗", { v: "sym", s: "×", l: "失敗", f: "red" }], ["ファンブル", { v: "sym", s: "!", l: "ファンブル…", f: "dark" }],
+    ["D100の1", { t: "d100", v: "1", l: "クリティカル!", f: "light" }], ["D100の100", { t: "d100", v: "100", l: "ファンブル…", f: "dark" }],
+    ["D20の20", { t: "d20", v: "20", l: "", f: "none" }], ["6のゾロ目", { t: "2d6", v: "6", v2: "6", l: "", f: "none" }]
+  ];
+  var RES0 = [["クリティカル!", "★", "light"], ["スペシャル", "◎", "green"], ["成功", "○", "blue"], ["失敗", "×", "red"], ["ファンブル…", "!", "dark"]];
+  var RES6 = [RES0[0], ["イクストリーム", "◆", "green"], ["ハード", "◎", "green"], ["成功", "○", "blue"], RES0[3], RES0[4]];
+  var PRO_OK = false, CREDIT = true;
+  
+  var L_LEN = 12, SY_LEN = 4, W_LEN = 6;
+
+  // ===== 立体(頂点から面を作る) =====
+  function vsub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function unit(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function verts(kind) {
+    var V = [], g = (1 + Math.sqrt(5)) / 2, i, a, b;
+    if (kind === "d4") V = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+    else if (kind === "d6") for (i = 0; i < 8; i++) V.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]);
+    else if (kind === "d8") V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    else if (kind === "d10") {
+      var h = 0.105, c = Math.cos(Math.PI / 5), H = h * (1 + c) / (1 - c);
+      for (i = 0; i < 10; i++) V.push([Math.cos(i * Math.PI / 5), Math.sin(i * Math.PI / 5), i % 2 ? h : -h]);
+      V.push([0, 0, H], [0, 0, -H]);
+    } else for (a = -1; a <= 1; a += 2) for (b = -1; b <= 1; b += 2) {
+      if (kind === "d20") V.push([0, a, b * g], [a, b * g, 0], [b * g, 0, a]);
+      else { V.push([0, a / g, b * g], [a / g, b * g, 0], [b * g, 0, a / g], [a, b, 1], [a, b, -1]); }
+    }
+    var m = Math.max.apply(null, V.map(function (v) { return Math.hypot(v[0], v[1], v[2]); }));
+    return V.map(function (v) { return [v[0] / m, v[1] / m, v[2] / m]; });
+  }
+  var SOLID = {};
+  function solid(kind) {
+    if (SOLID[kind]) return SOLID[kind];
+    var V = verts(kind), faces = [], seen = {}, i, j, k;
+    for (i = 0; i < V.length; i++) for (j = i + 1; j < V.length; j++) for (k = j + 1; k < V.length; k++) {
+      var n = cross(vsub(V[j], V[i]), vsub(V[k], V[i]));
+      if (Math.hypot(n[0], n[1], n[2]) < 1e-6) continue;
+      n = unit(n); var d = dot(n, V[i]);
+      if (d < 0) { n = [-n[0], -n[1], -n[2]]; d = -d; }
+      if (V.some(function (v) { return dot(n, v) > d + 1e-6; })) continue;
+      var idx = []; V.forEach(function (v, q) { if (dot(n, v) > d - 1e-6) idx.push(q); });
+      var key = idx.join(); if (seen[key]) continue; seen[key] = 1;
+      faces.push(face(V, idx, n, kind));
+    }
+    // 向かい合う面の合計が「面の数+1」になるように番号を付ける(D4は向かいがない)
+    var no = 1, N = faces.length;
+    faces.forEach(function (f) {
+      if (f.no) return;
+      f.no = no;
+      faces.forEach(function (o) { if (!o.no && dot(o.n, f.n) < -0.999) o.no = N + 1 - no; });
+      no++;
+    });
+    return (SOLID[kind] = { V: V, F: faces });
+  }
+  function face(V, idx, n, kind) {
+    var c = [0, 0, 0]; idx.forEach(function (q) { for (var a = 0; a < 3; a++) c[a] += V[q][a] / idx.length; });
+    var e1 = unit(vsub(V[idx[0]], c)), e2 = cross(n, e1);
+    idx.sort(function (p, q) { var P = vsub(V[p], c), Q = vsub(V[q], c); return Math.atan2(dot(P, e2), dot(P, e1)) - Math.atan2(dot(Q, e2), dot(Q, e1)); });
+    var top = V[idx[0]];
+    if (kind === "d6") top = [0, 1, 2].map(function (a) { return (V[idx[0]][a] + V[idx[1]][a]) / 2; });
+    if (kind === "d10") idx.forEach(function (q) { if (Math.abs(V[q][2]) > Math.abs(top[2])) top = V[q]; });
+    var u = unit(vsub(top, c)), r = cross(u, n), inr = 9;
+    idx.forEach(function (q, i) { var A = V[q], B = V[idx[(i + 1) % idx.length]], ab = unit(vsub(B, A)), ac = vsub(c, A), t = dot(ac, ab); inr = Math.min(inr, Math.sqrt(Math.max(0, dot(ac, ac) - t * t))); });
+    return { idx: idx, n: n, c: c, u: u, r: r, inr: inr, no: 0 };
+  }
+  function mul(A, B) { return [0, 1, 2].map(function (i) { return [0, 1, 2].map(function (j) { return A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]; }); }); }
+  function app(M, v) { return [dot(M[0], v), dot(M[1], v), dot(M[2], v)]; }
+  function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]; }
+  function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; }
+  function rotZ(a) { var c = Math.cos(a), s = Math.sin(a); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; }
+  var TILT = { d4: [0.42, 0.3], d6: [-0.8, 0, 0.5], d8: [0.16, -0.2], d10: [0.1, -0.12], d12: [0.1, -0.1], d20: [0.05, -0.06] };
+
+  // ===== 色 =====
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
+  function mix(a, b, t) { var A = rgb(a), B = rgb(b); return "#" + [0, 1, 2].map(function (i) { return ("0" + Math.round(A[i] + (B[i] - A[i]) * t).toString(16)).slice(-2); }).join(""); }
+  function rgba(h, a) { return "rgba(" + rgb(h).join(",") + "," + a + ")"; }
+  function theme(k) {
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].key === k) {
+      if (k === "custom" && $("in-c1")) { var b = $("in-c1").value; return { key: k, label: "好きな色", hi: mix(b, "#ffffff", 0.22), lo: mix(b, "#000000", 0.55), num: $("in-c2").value, edge: $("in-c3").value }; }
+      return THEMES[i];
+    }
+    return THEMES[0];
+  }
+  function usable(k) { return PRO_OK || FREE_THEMES.indexOf(k) >= 0; }
+
+  // ===== 絵 =====
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a)); }
+  function eBack(x) { var c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  var ROLL = 1.15, POP = 1.5; // 秒。転がり終わり/文字と演出が出そろう
+  var PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] };
+
+  // die: { kind, no(正面の面), text(面の番号→文字), pip }
+  function drawDie(g, cx, cy, R, die, th, spin, dirn) {
+    var so = solid(die.kind), f0 = so.F.filter(function (f) { return f.no === die.no; })[0] || so.F[0], tl = TILT[die.kind];
+    var M = mul(mul(mul(rotX(tl[0]), rotY(tl[1])), rotZ(tl[2] || 0)), mul(mul(rotZ(-spin * 5.2 * dirn), rotX(-spin * 9.5)), [f0.r, f0.u, f0.n]));
+    var P = so.V.map(function (v) { var q = app(M, v); return [cx + q[0] * R, cy - q[1] * R]; });
+    function path(f) { g.beginPath(); f.idx.forEach(function (q, i) { if (i) g.lineTo(P[q][0], P[q][1]); else g.moveTo(P[q][0], P[q][1]); }); g.closePath(); }
+    var L = unit([-0.45, 0.75, 0.62]), vis = [], lw = Math.max(1, R * 0.028);
+    so.F.forEach(function (f) { var n = app(M, f.n); if (n[2] > 0.015) vis.push([f, n]); });
+    g.save(); g.lineJoin = "round";
+    if (th.glow) { g.shadowColor = th.edge; g.shadowBlur = R * 0.14; g.strokeStyle = th.edge; g.lineWidth = lw * 1.6; vis.forEach(function (x) { path(x[0]); g.stroke(); }); g.shadowBlur = 0; }
+    if (th.alpha) { g.globalAlpha = 0.5; so.F.forEach(function (f) { if (app(M, f.n)[2] <= 0.015) { path(f); g.fillStyle = th.lo; g.fill(); g.strokeStyle = th.edge; g.lineWidth = lw * 0.6; g.stroke(); } }); g.globalAlpha = 1; }
+    vis.forEach(function (x) {
+      var f = x[0], b = clamp(dot(x[1], L)), front = f === f0;
+      path(f); g.globalAlpha = th.alpha || 1; g.fillStyle = mix(th.lo, th.hi, 0.12 + 0.88 * b); g.fill(); g.globalAlpha = 1;
+      var c = app(M, f.c), r = app(M, f.r), u = app(M, f.u), s = f.inr * R;
+      g.save(); path(f); g.clip();
+      g.transform(r[0], -r[1], -u[0], u[1], cx + c[0] * R, cy - c[1] * R);
+      if (th.tex) texture(g, th, f.no, s);
+      g.restore();
+      path(f); g.strokeStyle = th.edge; g.lineWidth = lw; g.stroke();
+      g.save();
+      g.transform(r[0], -r[1], -u[0], u[1], cx + c[0] * R, cy - c[1] * R);
+      if (!front) g.globalAlpha = 0.7;
+      mark(g, die, f, th, s);
+      g.restore();
+    });
+    g.restore();
+  }
+  function mark(g, die, f, th, s) {
+    if (die.pip && f.no <= 6) {
+      PIPS[f.no].forEach(function (p) { g.beginPath(); g.arc(p[0] * s * 0.52, p[1] * s * 0.52, s * (f.no === 1 ? 0.26 : 0.17), 0, Math.PI * 2); g.fillStyle = f.no === 1 && th.one ? th.one : th.num; g.fill(); });
+      return;
+    }
+    var t = die.text(f.no); if (!t) return;
+    var tri = die.kind === "d4" || die.kind === "d8" || die.kind === "d20", n9 = /^[69]$/.test(t) && so69(die);
+    var fs = s * (die.big ? 1.65 : tri ? 1.32 : 1.25);
+    g.font = "900 " + fs + "px " + FONT;
+    var w = g.measureText(t).width, max = s * (tri ? 1.6 : 1.55);
+    if (w > max) { fs = fs * max / w; g.font = "900 " + fs + "px " + FONT; w = max; }
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    var m = g.measureText(t), y = ((m.actualBoundingBoxAscent || fs * 0.7) - (m.actualBoundingBoxDescent || 0)) / 2 + (tri ? s * 0.06 : 0);
+    if (th.ol) { g.lineJoin = "round"; g.lineWidth = fs * 0.14; g.strokeStyle = th.ol; g.strokeText(t, 0, y); }
+    g.fillStyle = th.num; g.fillText(t, 0, y);
+    if (n9) g.fillRect(-w * 0.42, y + fs * 0.1, w * 0.84, Math.max(1, fs * 0.08));
+  }
+  function so69(die) { return die.kind !== "d4" && die.kind !== "d6" && die.kind !== "d8"; }
+  function texture(g, th, no, s) {
+    var i, x, y, r;
+    function rnd(k) { var v = Math.sin((no * 37.7 + k) * 12.9898) * 43758.5453; return v - Math.floor(v); }
+    g.fillStyle = th.tc; g.strokeStyle = th.tc;
+    if (th.tex === "star") for (i = 0; i < 12; i++) {
+      x = (rnd(i) - 0.5) * s * 4; y = (rnd(i + 50) - 0.5) * s * 4; r = s * (0.03 + rnd(i + 90) * 0.07);
+      g.globalAlpha = 0.85; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.5, y - r * 0.5); g.lineTo(x + r * 2, y); g.lineTo(x + r * 0.5, y + r * 0.5); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.5, y + r * 0.5); g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.5, y - r * 0.5); g.closePath(); g.fill();
+    }
+    if (th.tex === "wood") { g.globalAlpha = 0.35; g.lineWidth = s * 0.05; for (i = -7; i < 8; i++) { y = i * s * 0.32 + rnd(i + 20) * s * 0.12; g.beginPath(); g.moveTo(-s * 3, y); g.bezierCurveTo(-s, y - s * 0.25, s, y + s * 0.3, s * 3, y); g.stroke(); } }
+    if (th.tex === "blood") {
+      g.globalAlpha = 0.62;
+      for (i = 0; i < 7; i++) { var a = rnd(i) * 6.283, d = s * (0.85 + rnd(i + 30) * 0.8); r = s * (0.08 + rnd(i + 60) * 0.2); g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, r, 0, 6.283); g.fill(); if (i % 3 === 0) g.fillRect(Math.cos(a) * d - r * 0.35, Math.sin(a) * d, r * 0.7, s * 0.6); }
+    }
+    g.globalAlpha = 1;
+  }
+  function drawFx(g, S, cx, cy, fx, k) {
+    if (fx === "none" || k <= 0) return;
+    var a = FX[fx].a, R = Math.min(cy, S - cy) * (0.6 + 0.4 * k), i, n, gr;
+    g.save(); g.globalAlpha = k; g.beginPath(); g.rect(0, 0, S, S); g.clip();
+    if (fx === "dark") {
+      g.translate(cx, cy); g.beginPath(); n = 30;
+      for (i = 0; i < n * 2; i++) { var q = i * Math.PI / n, rr = i % 2 ? R * 0.68 : R * (0.84 + ((i * 7) % 5) * 0.035); g.lineTo(Math.cos(q) * rr, Math.sin(q) * rr); }
+      g.closePath(); gr = g.createRadialGradient(0, 0, R * 0.3, 0, 0, R); gr.addColorStop(0, "#12020f"); gr.addColorStop(1, a); g.fillStyle = gr; g.fill();
+    } else {
+      g.translate(cx, cy);
+      gr = g.createRadialGradient(0, 0, R * 0.35, 0, 0, R * 0.98); gr.addColorStop(0, rgba(a, 0.9)); gr.addColorStop(0.7, rgba(a, 0.35)); gr.addColorStop(1, rgba(a, 0));
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.fill();
+      if (fx === "light") for (i = 0; i < 16; i++) { g.save(); g.rotate(i * Math.PI / 8); g.fillStyle = "rgba(255,240,170,.75)"; g.beginPath(); g.moveTo(-R * 0.055, 0); g.lineTo(0, -R * (i % 2 ? 0.86 : 0.99)); g.lineTo(R * 0.055, 0); g.closePath(); g.fill(); g.restore(); }
+    }
+    g.restore();
+  }
+  // t=秒。POPより後は全く同じ絵(=止まった画像)
+  function drawScene(g, S, c, t) {
+    var x = clamp(t / ROLL), spin = Math.pow(1 - x, 2.2), k = seg(t, ROLL - 0.05, POP), has = !!c.label;
+    var cy = S * (has ? 0.43 : 0.5), hop = Math.abs(Math.sin(x * Math.PI * 2.5)) * (1 - x) * S * 0.1;
+    var two = c.dice.length > 1, R = S * (two ? 0.262 : has ? 0.375 : 0.43);
+    if (c.fx !== "none" && !two) R *= has ? 0.88 : 0.8;
+    if (c.dice[0].kind === "d4") R *= 1.05;
+    drawFx(g, S, S / 2, cy, c.fx, k);
+    if (c.th.glow && two) R *= 0.95;
+    var shrink = 1 - 0.14 * spin;
+    c.dice.forEach(function (d, i) {
+      var dx = two ? (i ? 1 : -1) * S * 0.236 : 0, dy = two ? (i ? 1 : -1) * S * 0.045 : d.kind === "d4" ? S * 0.045 : 0;
+      drawDie(g, S / 2 + dx, cy + dy + S * 0.03 * spin - hop * (i ? 0.8 : 1), R * shrink, d, c.th, spin, i ? -1 : 1);
+    });
+    if (has && k > 0) {
+      var fs = S * 0.15; g.save(); g.font = "900 " + fs + "px " + FONT;
+      var w = g.measureText(c.label).width; if (w > S * 0.86) { fs *= S * 0.86 / w; g.font = "900 " + fs + "px " + FONT; }
+      g.translate(S / 2, S * 0.875); var z = eBack(k); g.scale(z, z); g.transform(1, 0, -0.1, 1, 0, 0); g.globalAlpha = clamp(k * 2);
+      g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = fs * 0.24; g.strokeStyle = FX[c.fx].o; g.strokeText(c.label, 0, 0); g.fillStyle = FX[c.fx].c; g.fillText(c.label, 0, 0); g.restore();
+    }
+    if (c.credit) {
+      g.save(); g.font = "bold " + Math.max(8, S * 0.028) + "px " + FONT; g.textAlign = "right"; g.textBaseline = "bottom"; g.lineJoin = "round"; g.lineWidth = S * 0.008; g.strokeStyle = "rgba(20,20,30,.85)"; g.fillStyle = "#ffffff";
+      g.strokeText("ダイス画像メーカー(無料版)", S * 0.985, S * 0.992); g.fillText("ダイス画像メーカー(無料版)", S * 0.985, S * 0.992); g.restore();
+    }
+  }
+
+  // ===== 設定を読む =====
+  var themeKey = "white", previewTheme = "", res = RES0.map(function (r) { return r.slice(); });
+  function opt(id, d) { var e = $(id); return e ? e.value : d; }
+  function typeOf(k) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i][0] === k) return TYPES[i]; return TYPES[1]; }
+  function words() { var e = $("in-words"); return e ? e.value.split(/\r?\n/).map(function (s) { return cut(s, W_LEN).trim(); }) : []; }
+  // v: 数字 か "sym"
+  function dice(type, v, v2, sym) {
+    var pip = opt("in-pip", "num") === "pip", w = words(), kind = type === "2d6" ? "d6" : type === "d100" ? "d10" : type;
+    function num(n) { return String(n); }
+    if (v === "sym") return [{ kind: kind, no: 1, text: function (n) { return n === 1 ? sym : ""; }, pip: false, big: 1 }];
+    if (type === "2d6") return [v, v2].map(function (n) { return { kind: "d6", no: n, text: num, pip: pip }; });
+    if (type === "d100") {
+      var tens = Math.floor(v / 10) % 10, one = v % 10;
+      return [{ kind: "d10", no: tens + 1, text: function (n) { return (n - 1) + "0"; } }, { kind: "d10", no: one + 1, text: function (n) { return String(n - 1); } }];
+    }
+    var useW = w.some(function (s) { return s; });
+    return [{ kind: kind, no: v, text: function (n) { return w[n - 1] || String(n); }, pip: pip && kind === "d6" && !useW }];
+  }
+  function base() { return { S: parseInt(opt("in-size", "400"), 10) || 400, th: theme(themeKey), loop: opt("in-loop", "1") === "0", credit: CREDIT }; }
+  function cfg() {
+    var c = base(), v = $("in-v1").value, fx = $("in-fx").value;
+    c.type = $("in-type").value; c.dice = dice(c.type, v === "sym" ? "sym" : parseInt(v, 10) || 1, parseInt($("in-v2").value, 10) || 1, cut($("in-sym").value, SY_LEN).trim());
+    c.label = cut($("in-label").value, L_LEN).trim(); c.fx = FX[fx] ? fx : "none"; c.sym = v === "sym" ? 1 : 0;
+    c.name = c.type + "_" + (v === "sym" ? "mark" : c.type === "2d6" ? v + "-" + $("in-v2").value : v);
+    return c;
+  }
+
+  // ===== 見本 =====
+  var pv = $("pv"), pg = pv.getContext("2d"), playT0 = 0, raf = 0, resPv = -1, pvHook = null;
+  function renderPv() {
+    var r = $("previewBox").getBoundingClientRect(), s = Math.max(160, Math.round(r.width * Math.min(2, window.devicePixelRatio || 1)));
+    if (pv.width !== s) { pv.width = s; pv.height = s; }
+    var c = (pvHook && pvHook()) || cfg(), t = 9; if (previewTheme) c.th = theme(previewTheme);
+    if (playT0) { t = (performance.now() - playT0) / 1000; if (t > POP) { playT0 = 0; t = 9; } }
+    pg.clearRect(0, 0, s, s); drawScene(pg, s, c, t);
+    raf = playT0 ? requestAnimationFrame(renderPv) : 0;
+  }
+  function refresh() {
+    if (!raf) renderPv(); updateInfo();
+    var v = $("in-v1").value;
+    pv.setAttribute("aria-label", "ダイスの見本: " + typeOf($("in-type").value)[1] + "、" + (v === "sym" ? "面の文字「" + $("in-sym").value + "」" : "目は" + v + ($("in-type").value === "2d6" ? "と" + $("in-v2").value : "")) + "、下の文字「" + $("in-label").value + "」、演出は" + FX[$("in-fx").value].label + "、デザインは" + theme(previewTheme || themeKey).label);
+  }
+  $("playBtn").addEventListener("click", function () { playT0 = performance.now(); if (!raf) raf = requestAnimationFrame(renderPv); if (!PRO_OK) setSt("pvSt", "動きは見本です。動く画像の保存は買い切り版の機能です。"); });
+  var rsT = 0;
+  window.addEventListener("resize", function () { clearTimeout(rsT); rsT = setTimeout(refresh, 150); });
+
+  // ===== 種類と目 =====
+  function addOpt(sel, v, t) { var o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); }
+  TYPES.forEach(function (t) { addOpt($("in-type"), t[0], t[1]); });
+  Object.keys(FX).forEach(function (k) { addOpt($("in-fx"), k, FX[k].label); });
+  function fillValues(v, v2) {
+    var ty = typeOf($("in-type").value), s1 = $("in-v1"), s2 = $("in-v2"), w = words(), i, one = ty[0] !== "2d6" && ty[0] !== "d100";
+    s1.textContent = ""; s2.textContent = "";
+    addOpt(s1, "sym", "数字の代わりに文字・記号を書く");
+    for (i = 1; i <= ty[2]; i++) { addOpt(s1, i, one && w[i - 1] ? i + "(" + w[i - 1] + ")" : i); addOpt(s2, i, i); }
+        function has(s, x) { return [].some.call(s.options, function (o) { return o.value === String(x); }); }
+    s1.value = has(s1, v) ? String(v) : String(ty[2]); s2.value = has(s2, v2) ? String(v2) : String(ty[2]);
+    showFields();
+  }
+  function showFields() {
+    var t = $("in-type").value, sym = $("in-v1").value === "sym";
+    $("v2Wrap").classList.toggle("hidden", t !== "2d6" || sym);
+    $("symWrap").classList.toggle("hidden", !sym);
+    $("pipWrap").classList.toggle("hidden", sym || (t !== "d6" && t !== "2d6"));
+    $("v1Lbl").textContent = t === "2d6" && !sym ? "1個目の目" : "出ている目(記号も書けます)";
+  }
+  $("in-type").addEventListener("change", function () { var k = $("in-v1").value; fillValues(k === "sym" ? "sym" : "", ""); refresh(); saveLast(); });
+  ["in-v1", "in-v2"].forEach(function (id) { $(id).addEventListener("change", function () { showFields(); refresh(); saveLast(); }); });
+  PRESETS.forEach(function (pr) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = pr[0];
+    b.addEventListener("click", function () {
+      var o = pr[1]; if (o.t) $("in-type").value = o.t;
+      if (o.s) $("in-sym").value = o.s;
+      fillValues(o.v, o.v2); $("in-label").value = o.l; $("in-fx").value = o.f; refresh(); saveLast(); setSt("setSt", "「" + pr[0] + "」の例を入れました。");
+    });
+    $("presetRow").appendChild(b);
+  });
+
+  // ===== デザイン =====
+  function markThemes() {
+    var cur = previewTheme || themeKey;
+    [].forEach.call($("themeSeg").querySelectorAll("label"), function (lb) { var r = lb.querySelector("input"); r.checked = r.value === cur; lb.classList.toggle("on", r.value === cur); });
+    $("sampleRibbon").classList.toggle("hidden", !previewTheme);
+    setSt("pvSt", previewTheme ? "見本だけです。このデザインの保存は買い切り版の機能です。" : "");
+  }
+  THEMES.forEach(function (t) {
+    var lb = document.createElement("label"), ok = usable(t.key); lb.className = ok ? "" : "pro";
+    var r = document.createElement("input"); r.type = "radio"; r.name = "theme"; r.value = t.key;
+    r.addEventListener("change", function () { if (ok) { themeKey = t.key; previewTheme = ""; } else { previewTheme = t.key; track("locked_theme", { theme: t.key }); } markThemes(); refresh(); saveLast(); });
+    lb.appendChild(r);
+    var sp = document.createElement("span"); sp.textContent = t.label;
+    if (!ok) { var tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "買い切り版"; sp.appendChild(tg); }
+    lb.appendChild(sp); $("themeSeg").appendChild(lb);
+  });
+  
+
+  
+  function makePng(c) {
+    return new Promise(function (ok, ng) {
+      var cv = document.createElement("canvas"); cv.width = cv.height = c.S; drawScene(cv.getContext("2d"), c.S, c, 9);
+      cv.toBlob(function (b) { cv.width = cv.height = 0; if (b) ok(b); else ng(new Error("png")); }, "image/png");
+    });
+  }
+  
+
+  // ===== 保存 =====
+  function safeName(s) { return Array.from(String(s || "").replace(/[\\/:*?"<>|.\s!!??…・~〜\p{Cc}\p{Cf}]/gu, "")).slice(0, 12).join("") || "dice"; }
+  function download(blob, name) {
+    var a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB"; }
+  var busy = false;
+  function lockBtns(on) { busy = on; ["savePng", "saveApng", "zipFaces", "zipRes"].forEach(function (id) { var b = $(id); if (b) b.setAttribute("aria-disabled", on ? "true" : "false"); }); }
+  function ev(kind, c, n) { track("dice_save", { kind: kind, theme: themeKey, die: c.type || $("in-type").value, size: c.S, fx: c.fx || "", sym: c.sym || 0, n: n }); }
+  $("savePng").addEventListener("click", function () {
+    if (busy) return;
+    if (previewTheme) { setSt("st", "このデザインは買い切り版です。無料のデザイン(白・黒と金・赤)を選ぶと保存できます。", true); return; }
+    var c = cfg(); lockBtns(true);
+    makePng(c).then(function (b) { download(b, "dice_" + c.name + (c.label ? "_" + safeName(c.label) : "") + ".png"); setSt("st", "画像の保存を始めました(" + c.S + "×" + c.S + "・約" + kb(b.size) + "・背景は透明)。パソコンは「ダウンロード」、スマホは「ファイル」や「ダウンロード」の中に入ります。"); ev("png", c, 1); })
+      .catch(function () { setSt("st", "画像を作れませんでした。", true); }).then(function () { lockBtns(false); });
+  });
+  
+  function updateInfo() { var s = base().S; $("info").textContent = "保存の形: " + s + "×" + s + "・背景は透明"; }
+
+  // ===== 設定の記憶(このブラウザだけ) =====
+  function saveNow() {
+    dirty = false;
+    var o = { th: themeKey, v1: $("in-v1").value, v2: $("in-v2").value, res: res };
+    document.querySelectorAll("[data-save]").forEach(function (e) { o[e.id] = e.value; });
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  var svT = 0, dirty = false;
+  function saveLast() { dirty = true; clearTimeout(svT); svT = setTimeout(saveNow, 300); }
+  function loadLast() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (e) { o = null; }
+    if (!o || typeof o !== "object") return;
+    document.querySelectorAll("[data-save]").forEach(function (e) {
+      var v = o[e.id]; if (typeof v !== "string") return;
+      if (e.tagName === "SELECT" && ![].some.call(e.options, function (op) { return op.value === v; })) return;
+      if (e.type === "color" && !/^#[0-9a-f]{6}$/i.test(v)) return;
+      e.value = e.maxLength > 0 ? v.slice(0, e.maxLength) : v;
+    });
+    if (typeof o.th === "string" && usable(o.th) && THEMES.some(function (t) { return t.key === o.th; })) themeKey = o.th;
+    if (Array.isArray(o.res)) {
+      var rs = o.res.filter(function (q) { return Array.isArray(q) && q.length === 3 && q.every(function (z) { return typeof z === "string"; }) && Object.keys(FX).indexOf(q[2]) >= 0; }).slice(0, 6).map(function (q) { return [cut(q[0], L_LEN), cut(q[1], SY_LEN), q[2]]; });
+      if (rs.length) res = rs;
+    }
+    fillValues(typeof o.v1 === "string" ? o.v1 : "", typeof o.v2 === "string" ? o.v2 : "");
+  }
+  document.querySelectorAll("[data-save]").forEach(function (e) { e.addEventListener(e.tagName === "SELECT" ? "change" : "input", function () { refresh(); saveLast(); }); });
+  window.addEventListener("pagehide", function () { if (dirty) saveNow(); });
+  function first() {
+    $("in-type").value = "d20"; fillValues(20, 1); $("in-fx").value = "light"; themeKey = "white"; previewTheme = "";
+  }
+  $("resetAll").addEventListener("click", function () {
+    if (!window.confirm("入れた文字と設定を全部消して、最初の状態に戻します。よろしいですか?")) return;
+    clearTimeout(svT); dirty = false; try { localStorage.removeItem(LAST_KEY); } catch (e) {}
+    document.querySelectorAll("[data-save]").forEach(function (e) { if (e.tagName === "SELECT") { var d = e.querySelector("option[selected]") || e.options[0]; e.value = d.value; } else e.value = e.defaultValue; });
+    res = RES0.map(function (r) { return r.slice(); }); if (PRO_OK) renderRes();
+    first(); markThemes(); refresh(); setSt("setSt", ""); setSt("st", ""); setSt("resetSt", "入力と設定を全部消して、最初の状態に戻しました。");
+  });
+  document.addEventListener("click", function (e) { var a = e.target && e.target.closest ? e.target.closest("#next-steps a[data-next]") : null; if (a) track("next_tool_click", { target: a.getAttribute("data-next") }); });
+
+  // ===== はじめ =====
+  first(); loadLast();
+  
+  if (EDITION === "full") { $("pro-section").classList.add("hidden"); $("themeLegend").textContent = "ダイスのデザイン"; }
+  markThemes(); refresh();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+})();
+</script>
+<!--UPSELL_JS_START-->
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("obs") === "1" || document.documentElement.classList.contains("obs")) return;
+  // 小さな案内(トースト)は、買い切り版がパソコン向けなので、マウス操作の広い画面でだけ出す
+  var pc = !!(window.matchMedia && matchMedia("(pointer:fine) and (min-width:720px)").matches);
+  var buy = document.getElementById("buyLink");
+  var pro = document.getElementById("pro-section");
+  if (!buy || !pro) return;
+  var FEATS = [], CALM = false;
+  var path = location.pathname.replace(/index\.html$/, "");
+  var KEY_CLOSED = "upsell_closed_until:" + path, KEY_SHOWN = "upsell_shown:" + path;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function gtagEv(name, p) { if (!window.dataLayer) return; (function () { window.dataLayer.push(arguments); })("event", name, p || {}); }
+
+  var shown = false;
+  function blocked() {
+    if (shown || sess(KEY_SHOWN) === "1") return true;
+    var until = Number(store(KEY_CLOSED) || 0);
+    return until && Date.now() < until;
+  }
+  function feats() {
+    if (FEATS.length) return FEATS;
+    var out = [];
+    var lis = pro.querySelectorAll(".feat-list li");
+    for (var i = 0; i < lis.length && out.length < 3; i++) {
+      var all = lis[i].textContent.replace(/\s+/g, " ").trim();
+      if (/スマホ|HTMLファイル|パソコンで使う/.test(all)) continue;
+      var st = lis[i].querySelectorAll("strong");
+      var t = st.length === 1 ? st[0].textContent : all.split(/[::。]/)[0];
+      t = t.replace(/[((][^()()]*[))]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 40) t = t.slice(0, 39) + "…";
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  // 「〜してください」「できません」など、失敗の表示が出ていたら案内しない
+  function failed() {
+    var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
+    for (var i = 0; i < els.length; i++) {
+      if (pro.contains(els[i]) || !els[i].offsetParent) continue;
+      var tx = els[i].textContent;
+      // 「保存しました。…ください」のような成功の案内は失敗に数えない(2026-12-02、成功時に案内が出ていなかった。12/17に「開きました」「読み込みました」も成功に、「作れませんでした」を失敗にした)
+      if (/できません|ませんでした|失敗|エラー/.test(tx) || (/ください|ありません/.test(tx) && !/ました|完了/.test(tx))) return true;
+    }
+    return false;
+  }
+  function proVisible() {
+    var r = pro.getBoundingClientRect();
+    return r.top < innerHeight * 0.8 && r.bottom > 0; // 下に少しかかるだけなら「見えていない」とみなす(2026-12-17)
+  }
+  function show(trigger) {
+    if (!pc || blocked() || (trigger === "action" && failed()) || proVisible()) return;
+    var list = feats();
+    if (!list.length) return;
+    shown = true;
+    sess(KEY_SHOWN, "1");
+    var box = document.createElement("aside");
+    box.className = "upsell-toast" + (CALM ? " upsell-calm" : "");
+    box.setAttribute("aria-label", "買い切り版のご案内");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+    var p = document.createElement("p");
+    p.textContent = trigger === "limit" && CALM ? "件数が多いときは、パソコン用の買い切り版(¥300・税込)で続けられます:"
+      : trigger === "limit"
+      ? "この先は買い切り版の機能です。パソコン用の買い切り版(¥300・税込)なら:"
+      : CALM ? "件数が多いときや、香典返しの準備をまとめたいときのために、パソコン用の買い切り版(¥300・税込)もあります:" : "うまくできましたか? パソコン用の買い切り版(¥300・税込)なら、さらに:";
+    var ul = document.createElement("ul");
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var a = document.createElement("a");
+    a.className = "upsell-go";
+    a.id = "upsellToastLink";
+    a.href = buy.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "BOOTHで見る(新しいタブ)";
+    var bg = getComputedStyle(buy).backgroundColor;
+    if (bg && !/rgba?\(0, 0, 0, 0\)|transparent/.test(bg)) a.style.background = bg;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "upsell-x";
+    x.setAttribute("aria-label", "この案内を閉じる");
+    x.textContent = "×";
+    function close(remember) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      if (remember) store(KEY_CLOSED, String(Date.now() + 7 * 864e5));
+    }
+    // Escはページ側の操作(選択解除など)にも使われるので、案内の中にフォーカスがある時だけ閉じる
+    function onKey(e) { if (e.key === "Escape" && box.contains(document.activeElement)) close(true); }
+    x.addEventListener("click", function () { close(true); });
+    a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () {
+      var note = document.createElement("small");
+      note.className = "upsell-note";
+      note.textContent = "スマホではファイルを開けない機種があります";
+      box.appendChild(x); box.appendChild(p); box.appendChild(ul); box.appendChild(a); box.appendChild(note);
+    }, 50);
+    gtagEv("upsell_show", { trigger: trigger });
+  }
+
+  // 保存・コピー・印刷・書き出しを押した直後(結果を受け取れたタイミング)
+  var OK = /保存|コピー|印刷|書き出|ダウンロード|共有|PDF/;
+  var NG = /読み込|リセット|消|削除|このブラウザに保存|確認|イメージを見る|戻/;
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[download], input[type=button], input[type=submit]") : null;
+    if (!el || el.closest("#pro-section, .upsell-toast, #anshin")) return;
+    var label = (el.textContent || el.value || "").replace(/\s+/g, " ");
+    if (!OK.test(label) || NG.test(label)) return;
+    setTimeout(function () { show("action"); }, 1500);
+  }, true);
+
+  // 無料版の上限まわり
+  // (1) ページが出す「買い切り版」の一文に、購入欄へのリンクを足す(スマホでも)。🔒のタブは薄く表示されているので入れない
+  // (2) 案内(パソコンのみ)は、はっきりした合図のときだけ出す: 🔒のクリック・買い切り版にふれたalert・
+  //     初めて出た「〜まで/のみ/以降/入っていません」の上限の一文(計算のたびに出る誘導文や、同じ文の描き直しでは出さない)
+  var SKIP = "#pro-section, .upsell-toast, .upsell-top, #anshin, a, button, label, select, option, h1, h2, h3, .badge, header, footer, nav, textarea, pre, code, [contenteditable], svg";
+  var LIMIT = /まで|のみ|以降|入っていません/;
+  var seenText = {}, ready = false;
+  function goPro(e) {
+    if (e) e.preventDefault();
+    pro.setAttribute("tabindex", "-1");
+    pro.scrollIntoView({ behavior: "smooth", block: "start" });
+    pro.focus({ preventScroll: true });
+  }
+  function linkify(root, deep) {
+    var limitHit = false;
+    var els = root.matches("p, div, span, li") ? [root] : [];
+    if (deep) els = els.concat([].slice.call(root.querySelectorAll("p, div, span, li")));
+    els.forEach(function (el) {
+      if (el.closest(SKIP) || el.closest('[role="radio"], [role="option"], [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])') || el.querySelector("a, button, p, div, li, input, label")) return;
+      // 選択肢の「○○(買い切り版)」ではなく、文として買い切り版にふれている要素だけ
+      var own = "";
+      for (var n = el.firstChild; n; n = n.nodeType === 1 && n.className === "upsell-inline" ? null : n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
+      own = own.trim();
+      if (own.indexOf("買い切り版") < 0 || /[((]買い切り版[))]$/.test(own) || /^🔒/.test(own)) return;
+      var key = own.replace(/\d+/g, "#");
+      if (ready && !seenText[key] && LIMIT.test(own) && !el.closest(".teaser, #teaser, [id$=teaser], #tz")) limitHit = true;
+      seenText[key] = 1;
+      if (el.querySelector(".upsell-inline")) return;
+      var a = document.createElement("a");
+      a.className = "upsell-inline";
+      a.href = "#pro-section";
+      a.setAttribute("aria-label", "くわしく:買い切り版の説明へ移動");
+      a.textContent = "くわしく";
+      var ar = document.createElement("span");
+      ar.setAttribute("aria-hidden", "true");
+      ar.textContent = " ↓";
+      a.appendChild(ar);
+      a.addEventListener("click", goPro);
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(a);
+    });
+    return limitHit;
+  }
+  linkify(document.body, true);
+  setTimeout(function () { ready = true; }, 1500);
+  var topLink = document.querySelector("#upsellTop a");
+  if (topLink) topLink.addEventListener("click", goPro);
+  new MutationObserver(function (ms) {
+    // 変わったところだけを調べる(足された要素はその中も、文字の変更は親要素だけ)
+    var hit = false, done = new Set();
+    function check(t, deep) {
+      if (!t || t.nodeType !== 1 || done.has(t) || t.closest(".upsell-toast")) return;
+      done.add(t);
+      if (linkify(t, deep)) hit = true;
+    }
+    ms.forEach(function (m) {
+      if (m.type === "characterData") { check(m.target.parentNode, false); return; }
+      check(m.target, false);
+      for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) check(m.addedNodes[i], true);
+    });
+    if (hit) setTimeout(function () { show("limit"); }, 800);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, div, span, li") : null;
+    var first = el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : "";
+    if (!/^\s*🔒/.test(first) || e.target.closest("#pro-section")) return;
+    if (pc) setTimeout(function () { show("limit"); }, 300); else goPro();
+  }, true);
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var r = origAlert.apply(window, arguments);
+    if (/買い切り版/.test(String(msg))) setTimeout(function () { show("limit"); }, 300);
+    return r;
+  };
+})();
+</script>
+<!--UPSELL_JS_END-->
+</body>
+</html>
